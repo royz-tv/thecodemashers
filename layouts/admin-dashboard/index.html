@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — The Code Mashers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Unbounded:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0E0E0F; --panel: #161618; --panel-2: #1C1C1F; --line: #2A2A2E;
+    --bone: #ECE8E1; --soft: #C9C5BE; --mute: #8F8C86;
+    --ember: #E9A23B; --ember-hi: #F2B458; --ok: #7FB08A; --bad: #D9644F;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { background: var(--ink); color: var(--bone); font: 12px/1.6 "JetBrains Mono", ui-monospace, monospace; -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  a { color: inherit; }
+  h1, h2, .brand, .btn, .kpi b { font-family: "Unbounded", sans-serif; }
+  h1 { font-weight: 600; font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
+  h2 { font-weight: 500; font-size: 13px; }
+  .muted { color: var(--mute); }
+  .small { font-size: 11px; color: var(--mute); }
+
+  .app { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; padding: 18px 12px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 24px; }
+  .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-decoration: none; padding: 0 10px; }
+  .side nav { display: grid; gap: 2px; }
+  .side nav a { padding: 7px 10px; font-size: 12px; color: var(--mute); text-decoration: none; display: flex; justify-content: space-between; }
+  .side nav a:hover { color: var(--bone); }
+  .side nav a[aria-current="page"] { color: var(--bone); background: var(--panel); box-shadow: inset 2px 0 0 var(--ember); }
+  .count { color: var(--bad); font-size: 11px; }
+  .side .role { margin-top: auto; padding: 0 10px; font-size: 11px; color: var(--mute); }
+
+  .main { padding: 24px clamp(18px, 2.4vw, 36px) 56px; min-width: 0; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .search { min-width: 260px; }
+  .search input { font: inherit; font-size: 12px; color: var(--bone); background: var(--panel); border: 1px solid var(--line); padding: 9px 12px; width: 100%; border-radius: 0; }
+  .search input:focus { outline: none; border-color: var(--ember); }
+  .btn { display: inline-flex; align-items: center; padding: 9px 14px; font-size: 11px; font-weight: 500; border: 1px solid var(--line); background: transparent; color: var(--bone); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: var(--soft); }
+  .btn.primary { background: var(--ember); border-color: var(--ember); color: var(--ink); }
+  .btn.primary:hover { background: var(--ember-hi); border-color: var(--ember-hi); }
+  .btn.bad { color: var(--bad); }
+  .btn.sm { padding: 5px 9px; font-size: 11px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .kpi { padding: 14px 16px 14px 0; border-right: 1px solid var(--line); margin-right: 16px; }
+  .kpi:last-child { border-right: 0; margin-right: 0; }
+  .kpi span { display: block; font-size: 11px; color: var(--mute); }
+  .kpi b { display: block; font-weight: 600; font-size: 18px; margin: 4px 0 2px; }
+  .kpi em { font-style: normal; font-size: 11px; }
+  .up { color: var(--ok); }
+  .down { color: var(--bad); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .block { margin-bottom: 36px; }
+  .block-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; font-weight: 400; color: var(--mute); font-size: 11px; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.r, th.r { text-align: right; padding-right: 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 7px; border: 1px solid var(--line); color: var(--soft); }
+  .tag.ok { border-color: var(--ok); color: var(--ok); }
+  .tag.warn { border-color: var(--ember); color: var(--ember); }
+  .tag.bad { border-color: var(--bad); color: var(--bad); }
+
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 18px; margin-bottom: 20px; }
+  .panel h2 { margin-bottom: 12px; }
+  .bar { height: 6px; background: var(--panel-2); margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; background: var(--ember); }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .row:last-child { border-bottom: 0; }
+  .row span:first-child { color: var(--mute); }
+  .feed { display: grid; gap: 12px; }
+  .feed div { display: grid; grid-template-columns: 8px 1fr; gap: 10px; }
+  .dot { width: 7px; height: 7px; margin-top: 6px; background: var(--mute); }
+  .dot.bad { background: var(--bad); }
+  .dot.warn { background: var(--ember); }
+  .dot.ok { background: var(--ok); }
+  .feed small { display: block; font-size: 11px; color: var(--mute); }
+  .chart { width: 100%; height: 150px; display: block; }
+
+  @media (max-width: 1280px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpi:nth-child(3) { border-right: 0; margin-right: 0; } .kpi:nth-child(n+4) { border-top: 1px solid var(--line); padding-top: 14px; } }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .side nav { grid-auto-flow: column; overflow-x: auto; }
+    .side .role { display: none; }
+  }
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { border-right: 0; margin-right: 0; padding-right: 0; }
+    .kpi:nth-child(odd) { border-right: 1px solid var(--line); padding-right: 12px; margin-right: 12px; }
+    table thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    td { border-bottom: 0; padding: 4px 0; }
+    td.r { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <a class="brand" href="#">THE CODE MASHERS</a>
+    <nav aria-label="Admin">
+      <a href="#" aria-current="page">Overview</a>
+      <a href="#">Review queue <span class="count">7</span></a>
+      <a href="#">Plugins</a>
+      <a href="#">Developers</a>
+      <a href="#">Orders</a>
+      <a href="#">Refunds</a>
+      <a href="#">Users</a>
+      <a href="#">Repository</a>
+      <a href="#">Security <span class="count">2</span></a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="role">Signed in as admin<br>Last login: today 08:12</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Overview</h1>
+        <p class="small" style="margin-top:4px">Data from the last 30 days · updated 2 min ago</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <label class="search"><input placeholder="Search plugins, developers, orders"></label>
+        <a class="btn primary" href="#">Export report</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Revenue (BRL)</span><b>R$ 48.210</b><em class="up">+12% vs previous 30 days</em></div>
+      <div class="kpi"><span>Orders</span><b>612</b><em class="up">+8%</em></div>
+      <div class="kpi"><span>Active developers</span><b>38</b><em class="up">+3</em></div>
+      <div class="kpi"><span>Pending reviews</span><b>7</b><em class="muted">oldest 3 days</em></div>
+      <div class="kpi"><span>Blocked downloads</span><b>14</b><em class="down">+5 today</em></div>
+    </div>
+
+    <div class="grid">
+      <section>
+        <div class="block">
+          <div class="block-head"><h2>Review queue</h2><a class="small" href="#">View all</a></div>
+          <table>
+            <thead><tr><th>Plugin</th><th>Developer</th><th>Checks</th><th>Submitted</th><th class="r">Decision</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>VarStroke 1.1</td>
+                <td class="muted">Rui Barbosa</td>
+                <td><div class="checks"><span class="tag ok">signature</span><span class="tag ok">scan</span><span class="tag warn">license text</span></div></td>
+                <td class="muted">Nov 30</td>
+                <td class="r"><a class="btn sm primary" href="#">Review</a></td>
+              </tr>
+              <tr>
+                <td>Motion Pack 04</td>
+                <td class="muted">Studio Name</td>
+                <td><div class="checks"><span class="tag ok">signature</span><span class="tag bad">scan: 1 flag</span></div></td>
+                <td class="muted">Nov 29</td>
+                <td class="r"><a class="btn sm primary" href="#">Review</a></td>
+              </tr>
+              <tr>
+                <td>Script Kit</td>
+                <td class="muted">Other Studio</td>
+                <td><div class="checks"><span class="tag ok">signature</span><span class="tag ok">scan</span></div></td>
+                <td class="muted">Nov 27</td>
+                <td class="r"><a class="btn sm primary" href="#">Review</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="block">
+          <div class="block-head"><h2>Revenue, last 30 days</h2><span class="small">BRL</span></div>
+          <svg class="chart" viewBox="0 0 600 150" preserveAspectRatio="none" aria-label="Revenue chart placeholder" role="img">
+            <line x1="0" y1="30" x2="600" y2="30" stroke="#2A2A2E"/>
+            <line x1="0" y1="90" x2="600" y2="90" stroke="#2A2A2E"/>
+            <line x1="0" y1="149" x2="600" y2="149" stroke="#2A2A2E"/>
+            <polyline fill="none" stroke="#E9A23B" stroke-width="1.5" points="0,120 40,112 80,118 120,96 160,102 200,84 240,90 280,70 320,78 360,62 400,68 440,50 480,56 520,40 560,46 600,30"/>
+          </svg>
+        </div>
+
+        <div class="block">
+          <div class="block-head"><h2>Top plugins</h2><span class="small">by revenue</span></div>
+          <table>
+            <thead><tr><th>Plugin</th><th class="r">Orders</th><th class="r">Revenue</th><th class="r">Rating</th></tr></thead>
+            <tbody>
+              <tr><td>VarStroke</td><td class="r">214</td><td class="r">R$ 19.046</td><td class="r">5.0</td></tr>
+              <tr><td>Plugin Two</td><td class="r">138</td><td class="r">R$ 12.282</td><td class="r">4.6</td></tr>
+              <tr><td>Plugin Three</td><td class="r">96</td><td class="r">R$ 8.544</td><td class="r">4.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside>
+        <div class="panel">
+          <h2>Repository</h2>
+          <div class="row" style="margin-top:12px"><span>Storage used</span><span>212 GB of 1 TB</span></div>
+          <div class="bar"><i style="width:21%"></i></div>
+          <div class="row"><span>Files encrypted (AES-256-GCM)</span><span>1.204 of 1.204</span></div>
+          <div class="row"><span>Signing key</span><span>Ed25519 · rotated 14 days ago</span></div>
+          <div class="row"><span>Storage keys in KMS</span><span>Healthy</span></div>
+          <div class="row"><span>Private bucket public access</span><span>Blocked</span></div>
+          <a class="btn sm" href="#" style="margin-top:12px">Rotate keys</a>
+        </div>
+
+        <div class="panel">
+          <h2>Security events</h2>
+          <div class="feed" style="margin-top:14px">
+            <div><span class="dot bad"></span><span>Download spike from one account: 40 links in 5 min<small>Blocked · today 10:42</small></span></div>
+            <div><span class="dot warn"></span><span>Signature mismatch on Motion Pack 04 before approval<small>Held for review · Nov 29</small></span></div>
+            <div><span class="dot warn"></span><span>Admin login from a new device<small>Required 2FA · Nov 28</small></span></div>
+            <div><span class="dot ok"></span><span>Nightly backup verified<small>Nov 28 · 03:00</small></span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Users</h2>
+          <div class="row" style="margin-top:12px"><span>Buyers</span><span>4.812</span></div>
+          <div class="row"><span>Developers</span><span>38</span></div>
+          <div class="row"><span>Suspended</span><span>3</span></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

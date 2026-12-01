@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit a plugin — The Code Mashers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Unbounded:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0E0E0F; --panel: #161618; --panel-2: #1C1C1F; --line: #2A2A2E;
+    --bone: #ECE8E1; --soft: #C9C5BE; --mute: #8F8C86;
+    --ember: #E9A23B; --ember-hi: #F2B458; --ok: #7FB08A; --bad: #D9644F;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { background: var(--ink); color: var(--bone); font: 13px/1.7 "JetBrains Mono", ui-monospace, monospace; -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  a { color: inherit; }
+  h1, h2, h3, .brand, .btn { font-family: "Unbounded", sans-serif; }
+  h1 { font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
+  h2 { font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+  .muted { color: var(--mute); }
+  .small { font-size: 11px; color: var(--mute); }
+
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; padding: 20px 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 28px; }
+  .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-decoration: none; padding: 0 10px; }
+  .side nav { display: grid; gap: 2px; }
+  .side nav a { padding: 8px 10px; font-size: 12px; color: var(--mute); text-decoration: none; }
+  .side nav a:hover { color: var(--bone); }
+  .side nav a[aria-current="page"] { color: var(--bone); background: var(--panel); box-shadow: inset 2px 0 0 var(--ember); }
+  .side .foot { margin-top: auto; padding: 0 10px; }
+
+  .main { padding: 28px clamp(20px, 3vw, 40px) 56px; min-width: 0; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; font-size: 12px; font-weight: 500; border: 1px solid var(--line); background: transparent; color: var(--bone); text-decoration: none; cursor: pointer; }
+  .btn:hover { border-color: var(--soft); }
+  .btn.primary { background: var(--ember); border-color: var(--ember); color: var(--ink); }
+  .btn.primary:hover { background: var(--ember-hi); border-color: var(--ember-hi); }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+  .section { padding: 24px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+  .section > header p { margin-top: 6px; font-size: 11px; color: var(--mute); line-height: 1.6; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .fields .wide { grid-column: 1 / -1; }
+  label { display: grid; gap: 6px; font-size: 11px; color: var(--mute); }
+  input, select, textarea { font: inherit; font-size: 13px; color: var(--bone); background: var(--panel); border: 1px solid var(--line); border-radius: 0; padding: 10px 12px; width: 100%; }
+  textarea { min-height: 88px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ember); }
+  .hint { font-size: 11px; color: var(--mute); }
+
+  .drop { border: 1px dashed var(--soft); padding: 28px; text-align: center; color: var(--soft); background: var(--panel); }
+  .drop strong { display: block; font-weight: 500; color: var(--bone); margin-bottom: 4px; }
+  .files { margin-top: 12px; border-top: 1px solid var(--line); }
+  .files div { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .hash { color: var(--mute); font-size: 11px; overflow-wrap: anywhere; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); }
+  .seg span { padding: 8px 14px; font-size: 12px; color: var(--mute); }
+  .seg span[aria-checked="true"] { background: var(--panel-2); color: var(--bone); box-shadow: inset 0 -2px 0 var(--ember); }
+
+  .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 24px 0 0; border-top: 1px solid var(--line); }
+  .actions .group { display: flex; gap: 10px; }
+
+  aside.preview { position: sticky; top: 28px; display: grid; gap: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px; }
+  .panel h3 { font-size: 12px; font-weight: 500; margin-bottom: 12px; }
+  .mini { aspect-ratio: 16 / 10; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; color: var(--mute); font-size: 11px; margin-bottom: 14px; }
+  .mini-title { font-family: "Unbounded", sans-serif; font-size: 16px; font-weight: 600; }
+  .checks { list-style: none; display: grid; gap: 10px; font-size: 12px; }
+  .checks li { display: grid; grid-template-columns: 12px 1fr; gap: 10px; align-items: start; }
+  .dot { width: 8px; height: 8px; margin-top: 7px; background: var(--mute); }
+  .dot.ok { background: var(--ok); }
+  .dot.pending { background: var(--ember); }
+  .dot.bad { background: var(--bad); }
+
+  @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } aside.preview { position: static; } }
+  @media (max-width: 800px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .side nav { grid-auto-flow: column; overflow-x: auto; }
+    .side .foot { display: none; }
+    .section { grid-template-columns: 1fr; }
+    .fields { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <a class="brand" href="#">THE CODE MASHERS</a>
+    <nav aria-label="Developer">
+      <a href="#">Overview</a>
+      <a href="#" aria-current="page">Submit a plugin</a>
+      <a href="#">My plugins</a>
+      <a href="#">Sales</a>
+      <a href="#">Payouts</a>
+      <a href="#">Docs</a>
+    </nav>
+    <div class="foot small">Signed in as developer<br>Payouts: not connected</div>
+  </aside>
+
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Submit a plugin</h1>
+        <p class="muted" style="margin-top:6px">Saved draft · last edited 12 min ago</p>
+      </div>
+      <div class="group">
+        <a class="btn" href="#">Preview page</a>
+        <a class="btn" href="#">Save draft</a>
+      </div>
+    </header>
+
+    <div class="split">
+      <form>
+
+        <section class="section">
+          <header>
+            <h2>Details</h2>
+            <p>The name, summary and version that appear on the plugin page.</p>
+          </header>
+          <div class="fields">
+            <label>Plugin name <input value="VarStroke"></label>
+            <label>URL slug <input value="varstroke"></label>
+            <label class="wide">Short description <input value="Variable-width strokes for After Effects shapes."></label>
+            <label>Version <input value="1.0"></label>
+            <label>Minimum After Effects version
+              <select><option>2025</option><option>2024</option><option>2023</option></select>
+            </label>
+            <label class="wide">Full description <textarea>Describe what the plugin does, what it needs and what is included.</textarea></label>
+          </div>
+        </section>
+
+        <section class="section">
+          <header>
+            <h2>Files</h2>
+            <p>Upload the package. We compute a SHA-256 checksum and sign it before it reaches the repository.</p>
+          </header>
+          <div>
+            <div class="drop">
+              <strong>Drop the plugin package here</strong>
+              .zip or .aex, up to 500 MB
+            </div>
+            <div class="files">
+              <div><span>varstroke-1.0.zip</span><span class="small">48.2 MB</span><span class="dot ok" aria-label="Scan passed"></span></div>
+              <div><span>Checksum</span><span class="hash">sha256: 9f2c…a41e</span><span class="small">signed</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <header>
+            <h2>Media</h2>
+            <p>Images and videos for the gallery. Videos come from YouTube or Vimeo; they load only after a click.</p>
+          </header>
+          <div class="fields">
+            <label class="wide">Images <input value="3 images added"></label>
+            <label>YouTube or Vimeo link <input placeholder="https://youtube.com/watch?v=…"></label>
+            <label>Thumbnail <input value="auto from first image"></label>
+          </div>
+        </section>
+
+        <section class="section">
+          <header>
+            <h2>Pricing and license</h2>
+            <p>Price in BRL. Buyers receive a license key tied to their account.</p>
+          </header>
+          <div class="fields">
+            <div class="wide seg" role="radiogroup" aria-label="Pricing">
+              <span role="radio" aria-checked="true">Paid</span>
+              <span role="radio" aria-checked="false">Free</span>
+            </div>
+            <label>Price (BRL) <input value="89,00"></label>
+            <label>License type
+              <select><option>Per user</option><option>Per machine (3)</option><option>Unlimited</option></select>
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <header>
+            <h2>Terms</h2>
+            <p>Confirm the plugin is yours to sell and free of third-party code you are not licensed to redistribute.</p>
+          </header>
+          <label style="grid-template-columns:auto 1fr;align-items:start;color:var(--soft)">
+            <input type="checkbox" style="width:auto;margin-top:4px"> I own the rights to this plugin and accept the seller terms.
+          </label>
+        </section>
+
+        <div class="actions">
+          <span class="small">Review usually takes 1–2 business days.</span>
+          <div class="group">
+            <a class="btn" href="#">Save draft</a>
+            <button class="btn primary" type="button">Submit for review</button>
+          </div>
+        </div>
+      </form>
+
+      <aside class="preview">
+        <div class="panel">
+          <h3>Page preview</h3>
+          <div class="mini">Gallery</div>
+          <p class="mini-title">VarStroke</p>
+          <p class="small" style="margin-top:6px">Variable-width strokes for After Effects shapes.</p>
+          <p style="margin-top:12px;font-size:12px">Version 1.0 · 5.0 rating · R$ 89,00</p>
+        </div>
+
+        <div class="panel">
+          <h3>Before you submit</h3>
+          <ul class="checks">
+            <li><span class="dot ok"></span>Package signed and checksum stored</li>
+            <li><span class="dot ok"></span>Malware scan passed</li>
+            <li><span class="dot pending"></span>Add at least one image</li>
+            <li><span class="dot pending"></span>Add payout details</li>
+            <li><span class="dot bad"></span>Terms not accepted</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

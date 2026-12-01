@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your library — The Code Mashers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Unbounded:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0E0E0F; --panel: #161618; --panel-2: #1C1C1F; --line: #2A2A2E;
+    --bone: #ECE8E1; --soft: #C9C5BE; --mute: #8F8C86;
+    --ember: #E9A23B; --ember-hi: #F2B458; --ok: #7FB08A; --bad: #D9644F;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { background: var(--ink); color: var(--bone); font: 13px/1.7 "JetBrains Mono", ui-monospace, monospace; -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  a { color: inherit; }
+  h1, h2, .brand, .btn, .stat b { font-family: "Unbounded", sans-serif; }
+  h1 { font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
+  h2 { font-weight: 500; font-size: 14px; }
+  .muted { color: var(--mute); }
+  .small { font-size: 11px; color: var(--mute); }
+
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; padding: 20px 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 28px; }
+  .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-decoration: none; padding: 0 10px; }
+  .side nav { display: grid; gap: 2px; }
+  .side nav a { padding: 8px 10px; font-size: 12px; color: var(--mute); text-decoration: none; }
+  .side nav a:hover { color: var(--bone); }
+  .side nav a[aria-current="page"] { color: var(--bone); background: var(--panel); box-shadow: inset 2px 0 0 var(--ember); }
+  .me { margin-top: auto; padding: 0 10px; font-size: 11px; color: var(--mute); }
+
+  .main { padding: 28px clamp(20px, 3vw, 40px) 56px; min-width: 0; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 12px; font-weight: 500; border: 1px solid var(--line); background: transparent; color: var(--bone); text-decoration: none; cursor: pointer; }
+  .btn:hover { border-color: var(--soft); }
+  .btn.primary { background: var(--ember); border-color: var(--ember); color: var(--ink); }
+  .btn.primary:hover { background: var(--ember-hi); border-color: var(--ember-hi); }
+  .btn.sm { padding: 6px 10px; font-size: 11px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+  .stat { padding: 16px 20px 16px 0; border-right: 1px solid var(--line); margin-right: 20px; }
+  .stat:last-child { border-right: 0; margin-right: 0; }
+  .stat span { display: block; font-size: 11px; color: var(--mute); margin-bottom: 4px; }
+  .stat b { font-weight: 600; font-size: 20px; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; font-weight: 400; color: var(--mute); font-size: 11px; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.r, th.r { text-align: right; padding-right: 0; }
+  .name { font-family: "Unbounded", sans-serif; font-size: 13px; font-weight: 500; }
+  .key { display: inline-flex; gap: 8px; align-items: center; font-size: 11px; color: var(--soft); }
+  .key code { font: inherit; letter-spacing: 0.04em; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: var(--soft); }
+  .dot { width: 7px; height: 7px; background: var(--mute); }
+  .dot.ok { background: var(--ok); }
+  .dot.update { background: var(--ember); }
+
+  .timer { font-size: 11px; color: var(--mute); margin-top: 4px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px; margin-bottom: 20px; }
+  .panel h2 { margin-bottom: 14px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .row span:first-child { color: var(--mute); }
+  .log { display: grid; gap: 12px; font-size: 12px; }
+  .log div { display: grid; grid-template-columns: 8px 1fr; gap: 10px; align-items: start; }
+  .log small { display: block; font-size: 11px; color: var(--mute); }
+
+  @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .side nav { grid-auto-flow: column; overflow-x: auto; }
+    .me { display: none; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(2) { border-right: 0; margin-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .stat { padding: 14px 0; }
+    .stat:nth-child(odd) { padding-right: 16px; margin-right: 16px; }
+  }
+  @media (max-width: 640px) {
+    table thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    td { padding: 10px 0; border-bottom: 0; }
+    tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    td.r { text-align: left; padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <a class="brand" href="#">THE CODE MASHERS</a>
+    <nav aria-label="Your account">
+      <a href="#" aria-current="page">Library</a>
+      <a href="#">Purchases</a>
+      <a href="#">Licenses</a>
+      <a href="#">Downloads</a>
+      <a href="#">Invoices</a>
+      <a href="#">Account</a>
+      <a href="#">Security</a>
+    </nav>
+    <div class="me">Signed in as<br>you@example.com</div>
+  </aside>
+
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Your library</h1>
+        <p class="muted" style="margin-top:6px">3 plugins · 2 updates available</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a class="btn" href="#">Browse plugins</a>
+        <a class="btn primary" href="#">Check for updates</a>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span>Plugins owned</span><b>3</b></div>
+      <div class="stat"><span>Active licenses</span><b>4</b></div>
+      <div class="stat"><span>Machines activated</span><b>2 of 3</b></div>
+      <div class="stat"><span>Last download</span><b>Nov 28</b></div>
+    </div>
+
+    <div class="split">
+      <section>
+        <div class="sec-head">
+          <h2>Plugins</h2>
+          <span class="small">Download links expire after 15 minutes</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Plugin</th><th>Installed</th><th>Status</th><th class="r">Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="name">VarStroke</div><div class="small">Developer: Rui Barbosa</div></td>
+              <td>1.0</td>
+              <td><span class="status"><span class="dot update"></span>Update 1.1 available</span></td>
+              <td class="r">
+                <a class="btn sm primary" href="#">Download 1.1</a>
+                <div class="timer">Link valid 15 min</div>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="name">Plugin Two</div><div class="small">Developer: Studio Name</div></td>
+              <td>2.3</td>
+              <td><span class="status"><span class="dot ok"></span>Up to date</span></td>
+              <td class="r"><a class="btn sm" href="#">Download</a></td>
+            </tr>
+            <tr>
+              <td><div class="name">Plugin Three</div><div class="small">Developer: Other Studio</div></td>
+              <td>0.9</td>
+              <td><span class="status"><span class="dot update"></span>Update 1.0 available</span></td>
+              <td class="r"><a class="btn sm primary" href="#">Download 1.0</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-head" style="margin-top:36px">
+          <h2>License keys</h2>
+          <span class="small">Keys are shown masked. Reveal requires your password.</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Plugin</th><th>Key</th><th>Machines</th><th class="r">Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name" style="font-size:12px">VarStroke</td>
+              <td><span class="key"><code>VS-••••-••••-7F3K</code></span></td>
+              <td>2 of 3</td>
+              <td class="r"><a class="btn sm" href="#">Reveal</a> <a class="btn sm" href="#">Manage</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <aside>
+        <div class="panel">
+          <h2>Account security</h2>
+          <div style="margin-top:14px">
+            <div class="row"><span>Two-factor login</span><span>On</span></div>
+            <div class="row"><span>Active sessions</span><span>2</span></div>
+            <div class="row"><span>Last password change</span><span>Oct 14</span></div>
+          </div>
+          <a class="btn sm" href="#" style="margin-top:14px">Review sessions</a>
+        </div>
+
+        <div class="panel">
+          <h2>Recent activity</h2>
+          <div class="log" style="margin-top:14px">
+            <div><span class="dot ok"></span><span>Downloaded VarStroke 1.0<small>Nov 28 · 14:02</small></span></div>
+            <div><span class="dot"></span><span>Activated a machine for Plugin Two<small>Nov 21 · 09:40</small></span></div>
+            <div><span class="dot"></span><span>New sign-in from Chrome on Windows<small>Nov 19 · 18:11</small></span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

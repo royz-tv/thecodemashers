@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VarStroke — The Code Mashers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Unbounded:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0E0E0F;
+    --panel: #161618;
+    --line: #2A2A2E;
+    --bone: #ECE8E1;
+    --soft: #C9C5BE;
+    --mute: #8F8C86;
+    --ember: #E9A23B;
+    --ember-hi: #F2B458;
+    --max: 1200px;
+    --gutter: clamp(20px, 4vw, 48px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+
+  html {
+    background: var(--ink);
+    color: var(--bone);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+
+  h1, h2, .brand, .btn {
+    font-family: "Unbounded", sans-serif;
+  }
+
+  /* Top bar: brand and breadcrumb */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 16px var(--gutter);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--mute);
+  }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--bone); }
+  .crumbs [aria-current="page"] { color: var(--bone); }
+
+  /* Title */
+  .wrap {
+    width: 100%;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: clamp(40px, 6vw, 72px) var(--gutter) clamp(56px, 7vw, 96px);
+    flex: 1;
+  }
+
+  .title { margin-bottom: clamp(40px, 5vw, 64px); }
+
+  h1 {
+    font-weight: 600;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .lede {
+    margin-top: 16px;
+    max-width: 60ch;
+    color: var(--soft);
+  }
+
+  /* Two columns: content on the left, download panel on the right */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .main {
+    min-width: 0;
+    display: grid;
+    gap: clamp(48px, 6vw, 72px);
+  }
+
+  h2 {
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    margin-bottom: 16px;
+  }
+  h2 span { color: var(--mute); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+
+  /* Gallery */
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .frame img,
+  .frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .play img { width: 100%; height: 100%; object-fit: cover; }
+  .play span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 10px 18px;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    white-space: nowrap;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .play:hover span { border-color: var(--ember); color: var(--ember); }
+
+  .frame-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--mute);
+  }
+
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .thumb {
+    width: 96px;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--mute);
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .thumb:hover { border-color: var(--soft); }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .thumb[aria-pressed="true"] {
+    border-color: var(--ember);
+    box-shadow: inset 0 0 0 1px var(--ember);
+    color: var(--bone);
+  }
+
+  /* Text */
+  .about p {
+    max-width: 62ch;
+    color: var(--soft);
+  }
+
+  /* Stars: fill set by --fill, sized relative to the text around them */
+  .stars {
+    display: inline-block;
+    font-size: 1.2em;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: transparent;
+    background: linear-gradient(90deg, var(--ember) var(--fill, 0%), var(--line) var(--fill, 0%));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* Comments */
+  .comment {
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .comment header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .comment strong { font-weight: 600; }
+  .comment time { font-size: 11px; color: var(--mute); }
+  .comment p { max-width: 62ch; color: var(--soft); }
+
+  .cta {
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+  }
+
+  /* Download panel */
+  .panel {
+    position: sticky;
+    top: 32px;
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+
+  .facts { margin-bottom: 20px; }
+  .facts div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .facts div:first-child { padding-top: 0; }
+  .facts dt { color: var(--mute); font-size: 12px; }
+  .facts dd { font-size: 13px; text-align: right; }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 22px;
+    background: var(--ember);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+  .btn:hover { background: var(--ember-hi); }
+
+  .note {
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--mute);
+  }
+
+  /* Footer */
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 24px var(--gutter);
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--mute);
+  }
+  .foot nav { display: flex; gap: 20px; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--bone); }
+
+  /* Smaller screens: the download panel moves up, right below the title */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .panel { order: -1; position: static; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .play span, .thumb { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/">THE CODE MASHERS</a>
+  <nav class="crumbs" aria-label="Page path">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/plugins">Plugins</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">VarStroke</span>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <header class="title">
+    <h1>VarStroke</h1>
+    <p class="lede">A short line describing what the plugin does for After Effects users.</p>
+  </header>
+
+  <div class="layout">
+
+    <div class="main">
+
+      <section aria-label="Plugin images and videos">
+        <div class="frame" id="frame"></div>
+        <div class="thumbs" id="thumbs"></div>
+      </section>
+
+      <section class="about" aria-labelledby="about">
+        <h2 id="about">About</h2>
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+        </p>
+      </section>
+
+      <section class="reviews" aria-labelledby="comments">
+        <h2 id="comments">Comments <span>(1)</span></h2>
+
+        <article class="comment">
+          <header>
+            <strong>André Avilla</strong>
+            <span class="stars" style="--fill: 100%" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+            <time datetime="2026-11-20">Nov 20, 2026</time>
+          </header>
+          <p>“Damn, this is awesome”</p>
+        </article>
+
+        <p class="cta">Log in to leave a message for the developer, or join the discussion with us.</p>
+      </section>
+
+    </div>
+
+    <aside class="panel" aria-label="Download and plugin information">
+      <dl class="facts">
+        <div>
+          <dt>Version</dt>
+          <dd>1.0</dd>
+        </div>
+        <div>
+          <dt>Rating</dt>
+          <dd>
+            <span class="stars" style="--fill: 100%" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+            5.0
+          </dd>
+        </div>
+        <div>
+          <dt>Downloads</dt>
+          <dd>235</dd>
+        </div>
+      </dl>
+
+      <a class="btn" href="/downloads/varstroke-1.0.zip" download>Download version 1.0</a>
+      <p class="note">Add the minimum supported After Effects version here.</p>
+    </aside>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <span>© 2026 The Code Mashers</span>
+  <nav aria-label="Footer">
+    <a href="/plugins">Plugins</a>
+    <a href="/terms">Terms</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</footer>
+
+<script>
+  /*
+    Plugin media. Images: { type: 'image', src, alt }.
+    Videos: { type: 'video', provider: 'youtube' | 'vimeo', id, title, poster }.
+    Videos load only after a click, so visitors don't send requests to
+    YouTube or Vimeo by accident. Only these two providers are accepted.
+  */
+  const MEDIA = [
+    { type: 'image', src: 'assets/shot.png', alt: 'Layers panel with the plugin open' },
+    { type: 'video', provider: 'youtube', id: 'SEU_ID_AQUI', title: 'Plugin demo', poster: 'assets/shot.png' }
+  ];
+
+  const frame = document.getElementById('frame');
+  const thumbs = document.getElementById('thumbs');
+
+  function videoUrl(item) {
+    if (item.provider === 'youtube' && /^[\w-]{11}$/.test(item.id)) {
+      return `https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1`;
+    }
+    if (item.provider === 'vimeo' && /^\d+$/.test(item.id)) {
+      return `https://player.vimeo.com/video/${item.id}?autoplay=1`;
+    }
+    return null;
+  }
+
+  function showMessage(text) {
+    const p = document.createElement('p');
+    p.className = 'frame-empty';
+    p.textContent = text;
+    frame.replaceChildren(p);
+  }
+
+  function renderFrame(index) {
+    const item = MEDIA[index];
+
+    if (item.type === 'image') {
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = item.alt;
+      img.decoding = 'async';
+      frame.replaceChildren(img);
+      return;
+    }
+
+    const url = videoUrl(item);
+    if (!url) {
+      showMessage('Video unavailable. Check the video ID.');
+      return;
+    }
+
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'play';
+    play.setAttribute('aria-label', `Play: ${item.title}`);
+
+    const poster = document.createElement('img');
+    poster.src = item.poster;
+    poster.alt = '';
+    play.appendChild(poster);
+
+    const label = document.createElement('span');
+    label.textContent = 'Play video';
+    play.appendChild(label);
+
+    play.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = url;
+      iframe.title = item.title;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      frame.replaceChildren(iframe);
+    });
+
+    frame.replaceChildren(play);
+  }
+
+  function select(index) {
+    renderFrame(index);
+    thumbs.querySelectorAll('button').forEach((btn, i) => {
+      btn.setAttribute('aria-pressed', String(i === index));
+    });
+  }
+
+  MEDIA.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'thumb';
+    btn.setAttribute('aria-pressed', 'false');
+
+    const img = document.createElement('img');
+    img.src = item.type === 'image' ? item.src : item.poster;
+    img.alt = '';
+    btn.appendChild(img);
+
+    btn.setAttribute('aria-label', `${item.type === 'image' ? 'Image' : 'Video'} ${i + 1}`);
+    btn.addEventListener('click', () => select(i));
+    thumbs.appendChild(btn);
+  });
+
+  select(0);
+</script>
+
+</body>
+</html>
