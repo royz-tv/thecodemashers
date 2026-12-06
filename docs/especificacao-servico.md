@@ -141,12 +141,14 @@ Todas as rotas de `/admin` exigem papel de administrador e 2FA obrigatório.
 3. Gera um token de download (validade de 15 minutos, uso único) e registra o evento.
 4. Entrega o arquivo em `/download/{token}`.
 
-**Visitante (sem cadastro):**
+**Visitante (sem cadastro), com duplo aceite (decisão adotada):**
 1. Clica em *Baixar*.
-2. Informa o e-mail e confirma que não é robô (captcha ou verificação equivalente).
-3. Sistema envia por e-mail um link de download válido por **24 horas, com até 3 usos**. O link vai para o e-mail informado, nunca aparece na tela.
-4. O e-mail também convida o visitante a criar conta, para ter o plugin na biblioteca.
-5. Limite de **5 solicitações por e-mail por dia** e por IP, para evitar abuso.
+2. Informa o e-mail e resolve o captcha (Cloudflare Turnstile).
+3. O sistema grava um pedido pendente, com validade de 30 minutos, e envia um e-mail com link de confirmação de uso único. A tela mostra apenas "Verifique seu e-mail", sem revelar se o endereço já existe.
+4. Ao clicar no link de confirmação, o sistema marca o e-mail como verificado, cria a conta automaticamente (sem senha, com login por link) e gera o token de download.
+5. O download começa na própria página. Um segundo e-mail traz o link como cópia: validade de 24 horas e até 3 usos.
+6. O e-mail convida o visitante a definir uma senha, para acessar a biblioteca.
+7. Limites: 5 pedidos por e-mail por dia e 10 por IP por hora.
 
 **Plugin pago:** o fluxo de download só libera depois da confirmação do pagamento (ver 4.6). Fora de escopo da primeira fase, mas a estrutura já considera esse estado.
 
